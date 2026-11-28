@@ -6,14 +6,14 @@
     <a asp-page="/Customers/CustomerPage" class="btn btn-primary" asp-route-loadsample="true" asp-route-mode="New">New Customer</a>
 </div>
 
-@if (string.IsNullOrEmpty(Model.statusPassed2) || Model.statusPassed2 == "All")
+@* @if (string.IsNullOrEmpty(Model.statusPassed2) || Model.statusPassed2 == "All")
 {
     <h6>All Customers</h6>
 }
 else
 {
     <h6>@Model.statusPassed2 Customers</h6>
-}
+} *@
 
 <!-- Customer Status breakdown dashboard-->
 <div class="row row-cols-7 g-3">
