@@ -22,7 +22,7 @@ namespace kt_system.Pages.Users
 
 
 
-        private void LoadPageData()
+        private void LoadCounts()
         {
             AllCount = DaoHelper.DCount("AS_Users", "1=1");
             ActiveCount = DaoHelper.DCount("AS_Users", "UserStatus='Active'");
@@ -78,8 +78,21 @@ namespace kt_system.Pages.Users
                 Response.Redirect("/Index?login=1"); return;
             }
 
-            LoadPageData();
+            LoadCounts();
             LoadPerformance();
+
+            if (string.IsNullOrEmpty(statusPassed) && string.IsNullOrEmpty(searchText))
+                if (SettingsService.GetBool("ListAllOnOpen"))
+                {
+                    int pSize = Convert.ToInt16(SettingsService.Get("DefaultPageSize"));
+                    string sql2 = "SELECT TOP " + pSize + " * FROM As_Users WHERE 1=1";
+                    users = DaoHelper.DList(sql2);
+                    return;
+                }
+                else
+                {
+                    return;
+                }
 
             //Search parameters
             //Status= statusPassed;

@@ -1,6 +1,7 @@
 using kt_system.Helpers;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using System;
+using System.Runtime.CompilerServices;
 
 namespace kt_system.Pages.Customers
 {
@@ -19,7 +20,7 @@ namespace kt_system.Pages.Customers
         public string? SearchText { get; set; }
         public string? statusPassed2 { get; set; }
 
-        private void LoadPageData()
+        private void LoadCounts()
         {
             AllCount = DaoHelper.DCount("Customers", "1=1");
             activeCount = DaoHelper.DCount("Customers", "CustomerStatus='active'");
@@ -30,6 +31,14 @@ namespace kt_system.Pages.Customers
             prospectCount = DaoHelper.DCount("Customers", "CustomerStatus='prospect'");
         }
 
+        private void LoadList()
+        {
+            int pSize = Convert.ToInt16(SettingsService.Get("DefaultPageSize")); 
+            string sql = "SELECT TOP " + pSize +  " * FROM Customers WHERE 1=1";            
+            Customers = DaoHelper.DList(sql);
+        }
+
+
         //public void OnGet()
         public void OnGet(string? statusPassed, string? searchText)
         {
@@ -39,14 +48,30 @@ namespace kt_system.Pages.Customers
                 Response.Redirect("/Index?login=1"); return;
             }
 
-            LoadPageData();
-            statusPassed2 = statusPassed;
+            LoadCounts();
 
             if (string.IsNullOrEmpty(statusPassed) && string.IsNullOrEmpty(searchText))
-            {
-                Apps = new();
-                return;
-            }
+                if (SettingsService.GetBool("ListAllOnOpen"))
+                {
+                    int pSize = Convert.ToInt16(SettingsService.Get("DefaultPageSize"));
+                    string sql2 = "SELECT TOP " + pSize + " * FROM Customers WHERE 1=1";
+                    Customers = DaoHelper.DList(sql2);
+                    return;
+                }
+                else
+                {
+                    return;
+                }
+
+
+
+            //statusPassed2 = statusPassed;
+
+            //if (string.IsNullOrEmpty(statusPassed) && string.IsNullOrEmpty(searchText))
+            //{
+            //    Apps = new();
+            //    return;
+            //}
 
 
             string sql = "SELECT * FROM Customers WHERE 1=1";

@@ -22,6 +22,8 @@ app.UseRouting();
 app.UseSession();          // once, after UseRouting, before MapRazorPages
 app.MapRazorPages();
 
+SettingsService.Load();
+
 app.Run();
 
 

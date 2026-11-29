@@ -50,8 +50,6 @@ namespace kt_system.Pages.Customers
             drpNationality = DaoHelper.DList(@"SELECT Description As Nationality FROM GeneralCodes where CodeCategory='Nationality'");
         }
 
-
-
         //====================================================================================================================================
         //                                                  GET handler for form opening
         //====================================================================================================================================

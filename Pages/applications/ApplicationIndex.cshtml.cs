@@ -22,7 +22,7 @@ namespace kt_system.Pages.Applications
 
 
 
-        private void LoadPageData()
+        private void LoadCounts()
         {
             string _UserRole = HttpContext.Session.GetString("UserRole");
             string _UserName = HttpContext.Session.GetString("UserName");
@@ -60,7 +60,23 @@ namespace kt_system.Pages.Applications
             }
 
 
-            LoadPageData();
+            LoadCounts();
+            if (string.IsNullOrEmpty(stagePassed) && string.IsNullOrEmpty(searchText))
+                if (SettingsService.GetBool("ListAllOnOpen"))
+                {
+                    int pSize = Convert.ToInt16(SettingsService.Get("DefaultPageSize"));
+                    string sql2 = "SELECT TOP " + pSize + " * FROM AS_Entries WHERE 1=1";
+                    Apps = DaoHelper.DList(sql2);
+                    return;
+                }
+                else
+                {
+                    return;
+                }
+
+
+
+
 
             //Search parameters
             Stage = stagePassed;
