@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="A simple, welcoming page for your next idea.">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <title>Welcome</title>
+    <style>
+        :root {
+            color-scheme: light;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            color: #172033;
+            background: #f5f7fb;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            display: grid;
+            place-items: center;
+            padding: 2rem;
+        }
+
+        main {
+            width: min(100%, 680px);
+            padding: clamp(2rem, 7vw, 4.5rem);
+            background: white;
+            border: 1px solid #e6eaf2;
+            border-radius: 24px;
+            box-shadow: 0 24px 70px #26385b12;
+        }
+
+        .eyebrow {
+            margin: 0 0 1rem;
+            color: #5268d8;
+            font-size: .8rem;
+            font-weight: 700;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: clamp(2.5rem, 8vw, 4.5rem);
+            line-height: 1.05;
+            letter-spacing: -.055em;
+        }
+
+        .intro {
+            max-width: 48ch;
+            margin: 1.5rem 0 2rem;
+            color: #5b6475;
+            font-size: 1.1rem;
+            line-height: 1.7;
+        }
+
+        a {
+            display: inline-flex;
+            align-items: center;
+            gap: .6rem;
+            padding: .85rem 1.2rem;
+            border-radius: 999px;
+            background: #5268d8;
+            color: white;
+            font-weight: 650;
+            text-decoration: none;
+            transition: background .2s, transform .2s;
+        }
+
+        a:hover {
+            background: #4055c2;
+            transform: translateY(-2px);
+        }
+
+        a:focus-visible {
+            outline: 3px solid #aeb9ff;
+            outline-offset: 3px;
+        }
+    </style>
+</head>
+
+<body>
+    <form method="post">
+        <input type="hidden" asp-for="UserID" />
+
+        <!-- Account Information -->
+        <div class="card mb-3">
+            <div class="card-header bg-primary text-white">Account Information</div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Full Name</label>
+                        <input asp-for="FullName" class="form-control bg-light fw-bold" maxlength="100" />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Status</label>
+                        <select asp-for="UserStatus" class="form-select">
+                            @foreach (string UsrStatus in Model.drpUserStatus)
+                            {
+                            <option value="@UsrStatus">@UsrStatus</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+
+                <div class="row g-3">
+
+                    <div class="col-md-6">
+                        <label class="form-label mt-4">Manager</label>
+                        <select asp-for="UserManager" asp-items="new SelectList(Model.Managers)"
+                            class="form-select bg-light fw-bold">
+                            <option value="">-- None --</option>
+                        </select>
+                    </div>
+
+
+                    <div class="col-md-6">
+                        <label class="form-label mt-4">Role</label>
+                        <select asp-for="UserRole" class="form-select" value="User" required>
+                            @foreach (string UsrRole in Model.drpUserRoles)
+                            {
+                            <option value="@UsrRole">@UsrRole</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+
+
+
+                <div class="row g-3">
+
+                    <div class="col-md-6">
+                        <label class="form-label mt-4">Email</label>
+                        <input asp-for="Email" class="form-control bg-light fw-bold" maxlength="100" />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label mt-4">Password</label>
+                        <input asp-for="Password" type="password" class="form-control bg-light fw-bold"
+                            autocomplete="new-password" value="1" />
+                    </div>
+
+
+
+
+
+                </div>
+            </div>
+        </div>
+
+        <!-- Personal Information -->
+        <div class="card mb-3">
+            <div class="card-header bg-primary text-white">Personal Information</div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Company</label>
+                        <select asp-for="CompanyId" asp-items="Model.drpCompanies"
+                            class="form-select form-select-sm bg-light fw-bold">
+                            <option value="">-- Select Company --</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Login Name</label>
+                        <input asp-for="LoginName" class="form-control bg-light fw-bold" maxlength="50" readonly />
+                    </div>
+                </div>
+
+
+                <div class="col-md-12">
+                    <label class="form-label mt-4">Remarks</label>
+                    <textarea asp-for="Remarks" class="form-control bg-light fw-bold" rows="3"
+                        maxlength="1000"></textarea>
+                </div>
+
+
+            </div>
+        </div>
+        </div>
+
+        <!-- Buttons -->
+        <div class="mb-4">
+            <button type="submit" class="btn btn-primary px-4">Save</button>
+            <a asp-page="/Users/UserIndex" class="btn btn-secondary px-4">User List</a>
+        </div>
+    </form>
+</body>
+
+</html>

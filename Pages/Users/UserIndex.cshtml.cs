@@ -7,6 +7,15 @@ namespace kt_system.Pages.Users
 {
     public class UserIndexModel : PageModel
     {
+        private int _CompanyID => HttpContext.Session.GetInt32("CompanyID") ?? 0;
+        private int _UserID => HttpContext.Session.GetInt32("UserID") ?? 0;
+        private string _LoginName => HttpContext.Session.GetString("LoginName") ?? "";
+        private string _UserRole => HttpContext.Session.GetString("UserRole") ?? "";
+        private string _FullName => HttpContext.Session.GetString("FullName") ?? "";
+
+        public int CompanyID_stngSrvs = Convert.ToInt32(SettingsService.Get("DefaultCompanyID"));
+
+
         public int AllCount { get; set; }
         public int ActiveCount { get; set; }
         public int ResignedCount { get; set; }
@@ -24,18 +33,18 @@ namespace kt_system.Pages.Users
 
         private void LoadCounts()
         {
-            AllCount = DaoHelper.DCount("AS_Users", "1=1");
-            ActiveCount = DaoHelper.DCount("AS_Users", "UserStatus='Active'");
-            ResignedCount = DaoHelper.DCount("AS_Users", "UserStatus='Resigned'");
-            TerminatedCount = DaoHelper.DCount("AS_Users", "UserStatus='Terminated'");
-            OnHoldCount = DaoHelper.DCount("AS_Users", "UserStatus='OnHold'");
-            InActiveCount = DaoHelper.DCount("AS_Users", "UserStatus='InActive'");
-            SuspendedCount = DaoHelper.DCount("AS_Users", "UserStatus='Suspended'");
+            AllCount = DaoHelper.DCount("AS_Users", "CompanyID=" + _CompanyID);
+            ActiveCount = DaoHelper.DCount("AS_Users", "CompanyID=" + _CompanyID + " AND UserStatus='Active'");
+            ResignedCount = DaoHelper.DCount("AS_Users", "CompanyID=" + _CompanyID + " AND UserStatus='Resigned'");
+            TerminatedCount = DaoHelper.DCount("AS_Users", "CompanyID=" + _CompanyID + " AND UserStatus='Terminated'");
+            OnHoldCount = DaoHelper.DCount("AS_Users", "CompanyID=" + _CompanyID + " AND UserStatus='OnHold'");
+            InActiveCount = DaoHelper.DCount("AS_Users", "CompanyID=" + _CompanyID + " AND UserStatus='InActive'");
+            SuspendedCount = DaoHelper.DCount("AS_Users", "CompanyID=" + _CompanyID + " AND UserStatus='Suspended'");
         }
 
         private void LoadPerformance()
         {
-            string sql = @"
+            string sql = $@"
                     SELECT
                         CreatedBy AS [User],
                         COUNT(*) AS TotalCases,
@@ -61,7 +70,7 @@ namespace kt_system.Pages.Users
                         CAST(100.0 * SUM(CASE WHEN Stage = 'Rejected' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS DECIMAL(5, 2)
                         ) AS RejectPct
 
-                        FROM AS_Entries GROUP BY CreatedBy ORDER BY TotalCases DESC";
+                        FROM AS_Entries WHERE CompanyID = {_CompanyID} GROUP BY CreatedBy ORDER BY TotalCases DESC";
 
                         dtPerformance = DaoHelper.GetDataTable(sql);
         }
@@ -72,7 +81,7 @@ namespace kt_system.Pages.Users
         public void OnGet(string? statusPassed, string? searchText)
         {
             //if (string.IsNullOrEmpty(HttpContext.Session.GetString("UserName"))) { Response.Redirect("/Index?login=1"); return; }
-            if (string.IsNullOrEmpty(HttpContext.Session.GetString("UserName")))
+            if (string.IsNullOrEmpty(_LoginName))
             {
                 HttpContext.Session.SetString("RequestingPage", "/users/userindex");
                 Response.Redirect("/Index?login=1"); return;
@@ -85,7 +94,7 @@ namespace kt_system.Pages.Users
                 if (SettingsService.GetBool("ListAllOnOpen"))
                 {
                     int pSize = Convert.ToInt16(SettingsService.Get("DefaultPageSize"));
-                    string sql2 = "SELECT TOP " + pSize + " * FROM As_Users WHERE 1=1";
+                    string sql2 = "SELECT TOP " + pSize + " * FROM As_Users WHERE CompanyId=" + _CompanyID;
                     users = DaoHelper.DList(sql2);
                     return;
                 }
@@ -97,7 +106,7 @@ namespace kt_system.Pages.Users
             //Search parameters
             //Status= statusPassed;
             SearchText = searchText;
-            string sql = "SELECT * FROM As_Users WHERE 1=1";
+            string sql = "SELECT * FROM As_Users WHERE CompanyId=" + _CompanyID;
 
             if (string.IsNullOrEmpty(statusPassed) && string.IsNullOrEmpty(searchText))
             {
@@ -130,281 +139,6 @@ namespace kt_system.Pages.Users
 
             users = DaoHelper.DList(sql);
         }
-
-
-
-
-        //public string? Stage { get; set; }
-
-        //public void OnGet(string? stagePassed)
-        //{
-        //    Stage = stagePassed;
-
-        //    AllCount = DaoHelper.DCount("AS_Entries", "1=1");
-        //    LeadCount = DaoHelper.DCount("AS_Entries", "Stage='Lead'");
-        //    OnProgressCount = DaoHelper.DCount("AS_Entries", "Stage='OnProgress'");
-        //    ApprovedCount = DaoHelper.DCount("AS_Entries", "Stage='Approved'");
-        //    RejectedCount = DaoHelper.DCount("AS_Entries", "Stage='Rejected'");
-        //    DDEQCCount = DaoHelper.DCount("AS_Entries", "Stage='DDEQC'");
-
-        //    if (string.IsNullOrEmpty(stagePassed))
-        //        return;
-
-        //    string sql;
-
-        //    if (stagePassed == "All")
-        //    {
-        //        sql = "SELECT * FROM AS_Entries ORDER BY AppID DESC";
-        //    }
-        //    else
-        //    {
-        //        sql = $"SELECT * FROM AS_Entries WHERE Stage='{stagePassed}'";
-        //    }
-
-        //    Apps = DaoHelper.DList(sql);
-        //}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-        //public string? Stage { get; set; }
-
-        //public void OnGet(string? stagePassed)
-        //{
-
-        //    string sql = "";
-        //    Stage = stagePassed;
-        //    AllCount = DaoHelper.DCount("AS_Entries", "1=1");
-        //    LeadCount = DaoHelper.DCount("AS_Entries", "Stage='Lead'");
-        //    OnProgressCount = DaoHelper.DCount("AS_Entries", "Stage='OnProgress'");
-        //    ApprovedCount = DaoHelper.DCount("AS_Entries", "Stage='Approved'");
-        //    RejectedCount = DaoHelper.DCount("AS_Entries", "Stage='Rejected'");
-        //    DDEQCCount = DaoHelper.DCount("AS_Entries", "Stage='DDEQC'");
-
-        //    if (string.IsNullOrEmpty(stagePassed))
-        //    {
-        //        return;
-        //    }
-
-        //    else if (stagePassed == "All")
-        //    {
-        //        sql = $"SELECT * FROM AS_Entries ORDER BY AppID DESC'";
-        //        Apps = DaoHelper.DList(sql);
-        //    }
-
-        //    else
-        //        sql =$"SELECT * FROM AS_Entries WHERE Stage='{stagePassed}'";
-        //        Apps = DaoHelper.DList(sql);
-        //}
-
-
-
-        //public void OnGet()
-        //{
-        //    AllCount = DaoHelper.DCount("AS_Entries", "1=1");
-        //    LeadCount = DaoHelper.DCount("AS_Entries", "Stage='Lead'");
-        //    OnProgressCount = DaoHelper.DCount("AS_Entries", "Stage='OnProgress'");
-        //    ApprovedCount = DaoHelper.DCount("AS_Entries", "Stage='Approved'");
-        //    RejectedCount = DaoHelper.DCount("AS_Entries", "Stage='Rejected'");
-        //    DDEQCCount = DaoHelper.DCount("AS_Entries", "Stage='DDEQC'");
-
-        //    if (string.IsNullOrEmpty(Stage) || Stage == "All")
-        //    {
-        //        string sql = $@"
-        //            SELECT TOP 50
-        //                AppID,
-        //                RIGHT(AppID_usr,11) AS AppID_usr,
-        //                FirstName,
-        //                LastName,
-        //                Nationality,
-        //                Employer,   
-        //                AppProduct,
-        //                PropertyType,
-
-        //                OriginalPrice,
-        //                Downpayment,
-        //                NFA,
-        //                ProfitRate,
-        //                Tenor,
-
-        //                Stage,
-        //                CreatedOn
-        //            FROM AS_Entries
-        //            ORDER BY AppID DESC";
-        //        System.Diagnostics.Debug.WriteLine(sql);
-        //        Apps = DaoHelper.DList(sql);            
-        //    }
-        //    else
-        //    {
-        //        string sql = $@"
-        //        SELECT
-        //            AppID,
-        //            RIGHT(AppID_usr,11) AS AppID_usr,
-        //            FirstName,
-        //            LastName,
-        //            Nationality,
-        //            Employer,   
-        //            AppProduct,
-        //            PropertyType,
-
-        //            OriginalPrice,
-        //            Downpayment,
-        //            NFA,
-        //            ProfitRate,
-        //            Tenor,
-
-        //            Stage,
-        //            CreatedOn
-        //        FROM AS_Entries 
-        //        WHERE Stage = '{Stage}'
-        //        ORDER BY AppID DESC";
-
-        //        System.Diagnostics.Debug.WriteLine(sql);
-        //        Apps = DaoHelper.DList(sql);
-        //    }
-        //}
     }
 }
 
-
-//       [AppID]
-//      ,[AppID_UNI]
-//      ,[AppID_usr]
-//      ,[AppDate_usr]
-//      ,[AppProduct]
-//      ,[Stage]
-//      ,[FirstName]
-//      ,[MiddleName]
-//      ,[LastName]
-//      ,[AraName]
-//      ,[DOB]
-//      ,[CustomerAge]
-//      ,[Nationality]
-//      ,[CustomerType]
-//      ,[Employer]
-//      ,[EmployerCatg]
-//      ,[EmployerActivity]
-//      ,[Salary]
-//      ,[DOJ]
-//      ,[LOS]
-//      ,[BankingWith]
-//      ,[AccountNumber]
-//      ,[CarType]
-//      ,[CarBrand]
-//      ,[CarModel]
-//      ,[CarAgency]
-//      ,[PropertyType]
-//      ,[PropertyDesc]
-//      ,[MortgageDegree]
-//      ,[MasterDevelopmentName]
-//      ,[MasterDeveloperName]
-//      ,[ProjectName]
-//      ,[DeveloperName]
-//      ,[BuildingName]
-//      ,[OriginalPropertyValue]
-//      ,[AppraisalValue]
-//      ,[AppraisalBy]
-//      ,[AppraisalDate]
-//      ,[PropertyStatus]
-//      ,[DateOfCompletion]
-//      ,[LotNo]
-//      ,[PlotNo]
-//      ,[TitleDeedNo]
-//      ,[LandArea]
-//      ,[BuiltupArea]
-//      ,[PropertyValuePerUnit]
-//      ,[RegistrationType]
-//      ,[RegistrationNumber]
-//      ,[RegisteredOnNameOf]
-//      ,[Relation]
-//      ,[RegistrationDate]
-//      ,[IssuedFrom]
-//      ,[VillaAptNo]
-//      ,[BuildingCompoundName]
-//      ,[StreetName]
-//      ,[Country]
-//      ,[Emirate]
-//      ,[AreaName]
-//      ,[OriginalPrice]
-//      ,[Downpayment]
-//      ,[NFA]
-//      ,[ProfitRate]
-//      ,[Tenor]
-//      ,[DSR]
-//      ,[SalesName]
-//      ,[Remarks]
-//      ,[CreatedBy]
-//      ,[CreatedOn]
-//      ,[LastUpdatedBy]
-//      ,[LastUpdatedOn]

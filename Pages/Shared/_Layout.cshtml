@@ -11,10 +11,15 @@
 
 
 
-    @{
-          var LoggedName = Context.Session.GetString("FullName");
-          var LoggedRole = Context.Session.GetString("UserRole");
-    }
+@{
+    var _UserID = Context.Session.GetInt32("UserID");
+    var _LoginName = Context.Session.GetString("LoginName");
+    var _FullName = Context.Session.GetString("FullName");
+    var _UserRole = Context.Session.GetString("UserRole");
+
+    var _CompanyID = Context.Session.GetInt32("CompanyID");
+    var _CompanyName = Context.Session.GetString("CompanyName");
+}
 
 <body>
     <div class="container-fluid">
@@ -24,13 +29,15 @@
                 <div class="p-3">
                     <h3>KT System<span class="text-yellow" style="font-size:.6rem;"> Version 1.0</span> </h3>
 
-                    @if (string.IsNullOrEmpty(LoggedName))
+                    @if (string.IsNullOrEmpty(_LoginName))
                     {
                         <span class="text-white" style="font-size:.6rem;">Not loggedin</span>
                     }
                     else
                     {
-                        <span class="text-white" style="font-size:.6rem;">Welcome, @LoggedName (@LoggedRole)</span>
+                        <span class="text-white" style="font-size:.6rem;">Welcome, @_FullName (@_UserID) (@_LoginName) (@_UserRole)</span>
+                        <br />
+                        <span class="text-white" style="font-size:.6rem;">Company: @_CompanyName</span>
                     }
 
                     @* <span class="text-white" style="font-size:.6rem;">Welcome, @LoggedName - @LoggedRole |Version 1.0</span> *@
@@ -46,20 +53,24 @@
                         </li>
 
 
-                        @if (LoggedRole == "Admin")
+                        @if (_UserRole == "Admin" || _UserRole == "SuperAdmin")
                         {
                             <li class="nav-item">
                                 <a class="nav-link sidebar-link" asp-page="/Users/UserIndex">Users</a>
                             </li>
 
                             <li class="nav-item">
-                                <a class="nav-link sidebar-link" asp-page="/admin/SystemSettings">Settings</a>
-                            </li>
-                            
-                            <li class="nav-item">
                                 <a class="nav-link sidebar-link" asp-page="/GeneralCodes/Index">General Codes</a>
                             </li>
                         }
+
+                        @if (_UserRole == "SuperAdmin")
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link sidebar-link" asp-page="/admin/SystemSettings">Settings</a>
+                            </li>
+                        }
+
 
                         <li class="nav-item">
                             <a class="nav-link sidebar-link" asp-page="/Properties/Index">Properties</a>
@@ -112,7 +123,11 @@
                                     <li class="nav-item">
                                         <a class="nav-link sidebar-link" href="https://portal.azure.com/#home/" target="_blank" rel="noopener noreferrer">azure sql</a>
                                     </li>
-                                </ul>                               
+
+                                    <li class="nav-item">
+                                        <a class="nav-link sidebar-link" href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer">youtube</a>
+                                    </li>
+                                </ul>
 
                             </div>
                         </li>

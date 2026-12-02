@@ -1,4 +1,5 @@
 using kt_system.Helpers;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using System.Data;
@@ -8,7 +9,7 @@ namespace kt_system.Pages
     public class IndexModel : PageModel
     {
         private readonly ILogger<IndexModel> _logger;
-        [BindProperty]public string UserName { get; set; } = "";
+        [BindProperty]public string LoginName { get; set; } = "";
         [BindProperty]public string Password { get; set; } = "";
         public IndexModel(ILogger<IndexModel> logger)
         {
@@ -49,7 +50,7 @@ namespace kt_system.Pages
 
         public IActionResult OnPost()
         {
-            string status = DaoHelper.DLookup("UserStatus","As_Users","UserName='" + UserName + "'");
+            string status = DaoHelper.DLookup("UserStatus","As_Users", "LoginName='" + LoginName + "'");
 
             if (string.IsNullOrEmpty(status))
             {
@@ -65,7 +66,7 @@ namespace kt_system.Pages
                 return Page();
             }
 
-            string loginUser = DaoHelper.DLookup("UserName","As_Users","UserName='" + UserName + "' AND PasswordHash='" + Password +"'");
+            string loginUser = DaoHelper.DLookup("LoginName", "As_Users", "LoginName='" + LoginName + "' AND PasswordHash='" + Password +"'");
 
             if (string.IsNullOrEmpty(loginUser))
             {
@@ -77,7 +78,7 @@ namespace kt_system.Pages
 
 
             // Login success
-            string sql = $@"SELECT * FROM AS_Users  WHERE UserName = '{UserName}' AND PasswordHash = '{Password}' AND UserStatus = 'Active' ";
+            string sql = $@"SELECT * FROM AS_Users  WHERE LoginName = '{LoginName}' AND PasswordHash = '{Password}' AND UserStatus = 'Active' ";
 
             DataTable dt = DaoHelper.GetDataTable(sql);
 
@@ -91,10 +92,16 @@ namespace kt_system.Pages
 
             DataRow r = dt.Rows[0];
 
-            HttpContext.Session.SetString("UserID", r["UserID"].ToString());
-            HttpContext.Session.SetString("UserName", r["UserName"].ToString());
-            HttpContext.Session.SetString("FullName", r["FullName"].ToString());
+            HttpContext.Session.SetInt32("CompanyID",Convert.ToInt32(r["CompanyID"]));
+            HttpContext.Session.SetString("CompanyName", DaoHelper.DLookup("CompanyName", "AS_Companies", $"CompanyID = {Convert.ToInt32(r["CompanyID"])}"));
+
+            HttpContext.Session.SetInt32("UserID", Convert.ToInt32(r["UserID"])); 
+            HttpContext.Session.SetString("LoginName", r["LoginName"].ToString());
             HttpContext.Session.SetString("UserRole", r["UserRole"].ToString());
+            HttpContext.Session.SetString("FullName", r["FullName"].ToString());
+
+
+
 
             string RequestingPage = HttpContext.Session.GetString("RequestingPage")?? "";
             return RedirectToPage(RequestingPage);

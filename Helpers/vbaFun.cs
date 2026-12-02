@@ -1,4 +1,5 @@
-﻿using Microsoft.Data.SqlClient;
+﻿using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Configuration;
 using System.Data;
 
@@ -189,219 +190,35 @@ namespace kt_system.Helpers
 
             return list;
         }
-    }
-}
 
-
-//public static int ExecuteXXX(string sql, object parameters = null)
-//{
-//    using SqlConnection conn = new(_connStr);
-//    conn.Open();
-
-//    return conn.Execute(sql, parameters);
-//}
-
-//AppLogHelper
-/*
-        public static class AppLogHelper
+        public static List<SelectListItem> GetCompanies()
         {
-            public static void Write(int appId,string action,string changedBy)
+            List<SelectListItem> list = new();
+            DataTable dt = DaoHelper.GetDataTable("SELECT CompanyID, CompanyCode, CompanyName FROM AS_Companies ORDER BY CompanyName");
+            foreach (DataRow row in dt.Rows)
             {
-                if (appId <= 0)
-                    return;
-
-                    string sql = @"INSERT INTO AS_Entries_Log
-                    (
-                        Action,
-                        ChangedBy,
-                        ChangedDate,
-                        AppID,
-                        AppID_UNI,
-                        AppID_usr,
-                        AppDate_usr,
-                        AppProduct,
-                        Stage,
-                        FirstName,
-                        MiddleName,
-                        LastName,
-                        AraName,
-                        DOB,
-                        CustomerAge,
-                        Nationality,
-                        CustomerType,
-                        Employer,
-                        EmployerCatg,
-                        EmployerActivity,
-                        Salary,
-                        DOJ,
-                        LOS,
-                        BankingWith,
-                        AccountNumber,
-                        CarType,
-                        CarBrand,
-                        CarModel,
-                        CarAgency,
-                        PropertyType,
-                        PropertyDesc,
-                        MortgageDegree,
-                        MasterDevelopmentName,
-                        MasterDeveloperName,
-                        ProjectName,
-                        DeveloperName,
-                        BuildingName,
-                        OriginalPropertyValue,
-                        AppraisalValue,
-                        AppraisalBy,
-                        AppraisalDate,
-                        PropertyStatus,
-                        DateOfCompletion,
-                        LotNo,
-                        PlotNo,
-                        TitleDeedNo,
-                        LandArea,
-                        BuiltupArea,
-                        PropertyValuePerUnit,
-                        RegistrationType,
-                        RegistrationNumber,
-                        RegisteredOnNameOf,
-                        Relation,
-                        RegistrationDate,
-                        IssuedFrom,
-                        VillaAptNo,
-                        BuildingCompoundName,
-                        StreetName,
-                        Country,
-                        Emirate,
-                        AreaName,
-                        OriginalPrice,
-                        Downpayment,
-                        NFA,
-                        ProfitRate,
-                        Tenor,
-                        DSR,
-                        SalesName,
-                        Remarks,
-                        CreatedBy,
-                        CreatedOn,
-                        LastUpdatedBy,
-                        LastUpdatedOn,
-                        CustomerID
-                    )
-                    SELECT
-                        @Action,
-                        @ChangedBy ,
-                        GETDATE(),
-                        AppID,
-                        AppID_UNI,
-                        AppID_usr,
-                        AppDate_usr,
-                        AppProduct,
-                        Stage,
-                        FirstName,
-                        MiddleName,
-                        LastName,
-                        AraName,
-                        DOB,
-                        CustomerAge,
-                        Nationality,
-                        CustomerType,
-                        Employer,
-                        EmployerCatg,
-                        EmployerActivity,
-                        Salary,
-                        DOJ,
-                        LOS,
-                        BankingWith,
-                        AccountNumber,
-                        CarType,
-                        CarBrand,
-                        CarModel,
-                        CarAgency,
-                        PropertyType,
-                        PropertyDesc,
-                        MortgageDegree,
-                        MasterDevelopmentName,
-                        MasterDeveloperName,
-                        ProjectName,
-                        DeveloperName,
-                        BuildingName,
-                        OriginalPropertyValue,
-                        AppraisalValue,
-                        AppraisalBy,
-                        AppraisalDate,
-                        PropertyStatus,
-                        DateOfCompletion,
-                        LotNo,
-                        PlotNo,
-                        TitleDeedNo,
-                        LandArea,
-                        BuiltupArea,
-                        PropertyValuePerUnit,
-                        RegistrationType,
-                        RegistrationNumber,
-                        RegisteredOnNameOf,
-                        Relation,
-                        RegistrationDate,
-                        IssuedFrom,
-                        VillaAptNo,
-                        BuildingCompoundName,
-                        StreetName,
-                        Country,
-                        Emirate,
-                        AreaName,
-                        OriginalPrice,
-                        Downpayment,
-                        NFA,
-                        ProfitRate,
-                        Tenor,
-                        DSR,
-                        SalesName,
-                        Remarks,
-                        CreatedBy,
-                        CreatedOn,
-                        LastUpdatedBy,
-                        LastUpdatedOn,
-                        CustomerID
-                    FROM AS_Entries
-                    WHERE AppID = @AppID";
-
-                DaoHelper.Execute(sql,new {AppID = appId,Action = action,ChangedBy = changedBy});
+                list.Add
+                (new SelectListItem
+                    {
+                      Value = row["CompanyID"].ToString(),
+                      Text = row["CompanyCode"].ToString() + "-" + row["CompanyName"].ToString()
+                    }
+                );
             }
+            return list;
         }
 
-*/
+        public static string GetInitials(string fullName)
+        {
+            string[] parts = fullName.Split(' ');
 
+            if (parts.Length >= 2)
+                return (parts[0][0].ToString() + parts[1][0].ToString()).ToUpper();
 
-
-//public static int Execute(string sql)
-//{
-//    using SqlConnection conn = new(_connStr);
-//    conn.Open();
-//    using SqlCommand cmd = new(sql, conn);
-
-//    return cmd.ExecuteNonQuery();
-//}
-
-/*
-    DList — Full Implementation
-
-
-    Usage Examples
-    ✔ Get all users
-    var users = DList("SELECT * FROM users4 ORDER BY UserName");
-
-
-    ✔ Loop through results✔ Loop through results
-    foreach (var row in users)
-    {
-        string name = row["UserName"]?.ToString();
-        string dept = row["Dept"]?.ToString();
-        int empId = Convert.ToInt32(row["EmpId"]);
-
-        // use values...
+            return fullName.Substring(0, 2).ToUpper();
+        }
     }
-
-*/
+}
 
 
 

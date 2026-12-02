@@ -7,6 +7,10 @@ namespace kt_system.Pages.Customers
 {
     public class CustomerIndexModel : PageModel
     {
+        private string _UserRole => HttpContext.Session.GetString("UserRole") ?? "";
+        private string _LoginName => HttpContext.Session.GetString("LoginName") ?? "";
+        private int _CompanyId => HttpContext.Session.GetInt32("CompanyID") ?? 0;
+
         public List<Dictionary<string, object>> Customers { get; set; }= new();
         public int AllCount { get; set; }
         public int activeCount { get; set; }
@@ -42,7 +46,7 @@ namespace kt_system.Pages.Customers
         //public void OnGet()
         public void OnGet(string? statusPassed, string? searchText)
         {
-            if (string.IsNullOrEmpty(HttpContext.Session.GetString("UserName")))
+            if (string.IsNullOrEmpty(_LoginName))
             {
                 HttpContext.Session.SetString("RequestingPage", "/customers/CustomerIndex");
                 Response.Redirect("/Index?login=1"); return;

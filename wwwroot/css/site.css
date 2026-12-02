@@ -131,6 +131,10 @@ body {
         padding: 8px;
     }
 
+.readonly-field {
+    background-color: #fff3cd !important;
+    font-weight: bold;
+}
 
 
 

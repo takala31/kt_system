@@ -72,10 +72,16 @@
 
                             <div class="row mb-2 align-items-center">
                                 <label class="col-sm-5 col-form-label">Company Name</label>
-                                <div  class="col-sm-7">
-                                    <input asp-for="CompanyName" type="text" class="form-control form-control-sm">
+
+                                <div class="col-sm-7">
+                                    <select asp-for="DefaultCompanyId"
+                                            asp-items="Model.Companies"
+                                            class="form-select form-select-sm">
+                                        <option value="">-- Select Company --</option>
+                                    </select>
                                 </div>
                             </div>
+
 
                             <div class="row mb-2 align-items-center">
                                 <label class="col-sm-5 col-form-label">Support Email</label>
@@ -111,128 +117,5 @@
     </div>
 
 </form>
-
-
-
-
-
-
-
-
-
-
-@* <form method="post">
-    DefaultPageSize ListAllOnOpen ListAllOnOpen
-    <div class="form-check mb-3">
-        <input asp-for="ListAllOnOpen" class="form-check-input" />
-        <label asp-for="ListAllOnOpen" class="form-check-label">List All Records On Open</label>
-    </div>
-
-    <div class="mb-3">
-        <label class="form-label">Default Page Size</label>
-        <input asp-for="DefaultPageSize" class="form-control" />
-    </div>
-
-    <div class="mb-3">
-        <label class="form-label">Company Name</label>
-        <input asp-for="CompanyName" class="form-control" />
-    </div>
-
-    <button type="submit" class="btn btn-primary">Save Settings</button>
-
-</form>
- *@
-
-
-
-
-
-
-
-
-
-
-
-@* <!--
-@page
-@model kt_system.Pages.Admin.SystemSettingsModel
-
-<h3>System Settings</h3>
-
-@if (TempData["Message"] != null)
-{
-    <div class="alert alert-success">
-        @TempData["Message"]
-    </div>
-}
-
-<form method="post">
-
-    <div class="card-body">
-        <div class="row">
-            <!-- Left Column -->
-            <div class="col-md-6">
-
-                <div class="form-check mb-3">
-                    <input class="form-check-input" type="checkbox" id="chk1">
-                    <label class="form-check-label" for="chk1">List All On Open</label>
-                </div>
-
-                <div class="form-check mb-3">
-                    <input class="form-check-input" type="checkbox" id="chk2">
-                    <label class="form-check-label" for="chk2">Enable Logging</label>
-                </div>
-
-                <div class="form-check mb-3">
-                    <input class="form-check-input" type="checkbox" id="chk3">
-                    <label class="form-check-label" for="chk3">Allow User Edit</label>
-                </div>
-
-                <div class="form-check mb-3">
-                    <input class="form-check-input" type="checkbox" id="chk4">
-                    <label class="form-check-label" for="chk4">Send Notifications</label>
-                </div>
-
-                <div class="form-check mb-3">
-                    <input class="form-check-input" type="checkbox" id="chk5">
-                    <label class="form-check-label" for="chk5">Maintenance Mode</label>
-                </div>
-
-            </div>
-
-            <!-- Right Column -->
-            <div class="col-md-6">
-
-                <div class="mb-3">
-                    <label class="form-label">Default Page Size</label>
-                    <input type="text" class="form-control">
-                </div>
-
-                <div class="mb-3">
-                    <label class="form-label">Company Name</label>
-                    <input type="text" class="form-control">
-                </div>
-
-                <div class="mb-3">
-                    <label class="form-label">Support Email</label>
-                    <input type="text" class="form-control">
-                </div>
-
-                <div class="mb-3">
-                    <label class="form-label">Default Country</label>
-                    <input type="text" class="form-control">
-                </div>
-
-                <div class="mb-3">
-                    <label class="form-label">Session Timeout (Minutes)</label>
-                    <input type="text" class="form-control">
-                </div>
-            </div>
-        </div>
-        <hr>
-        <button class="btn btn-primary">Save Settings</button>
-    </div>
-
-</form> *@
 
 

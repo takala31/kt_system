@@ -14,11 +14,19 @@
 </head>
 
 <body>
-
     @{
-        var LoggedName= HttpContext.Session.GetString("FullName");
-        var LoggedRole= HttpContext.Session.GetString("UserRole");
+        var _UserID = HttpContext.Session.GetInt32("UserID");
+        var _LoginName = HttpContext.Session.GetString("LoginName");
+        var _FullName = HttpContext.Session.GetString("FullName");
+        var _UserRole = HttpContext.Session.GetString("UserRole");
+
+        var _CompanyID = HttpContext.Session.GetInt32("CompanyID");
+        // var _CompanyName = HttpContext.Session.GetString("CompanyName");
+        var _CompanyName = HttpContext.Session.GetString("CompanyName") ?? kt_system.Helpers.SettingsService.Get("DefaultCompanyName");
     }
+
+    @* @if (string.IsNullOrEmpty(_CompanyName)) _CompanyName = kt_system.Helpers.SettingsService.Get("DefaultCompanyName"); *@
+
 
     <!-- Alert Message-->
     @if (TempData["alertMessage"] != null)
@@ -40,9 +48,7 @@
         <div class="card-body text-center pb-0">
             <h1 class="display-5 text-white mb-0">
                 <span class="fw-bold">KT System</span>
-                <span class="text-white fw-light" style="font-size:.6rem;">
-                    Version 1.0
-                </span>
+                <span class="text-white fw-light" style="font-size:.6rem;">Version 1.0</span>
             </h1>
             @* <h1 class="display-5 fw-bold text-white mb-0">KT System
             <span class="text-white" style="font-size: .6rem; font-weight:normal">Version 1.0 </span>
@@ -52,15 +58,16 @@
 
 
             <p class="text-muted mb-0" style="font-size: .9rem; -webkit-text-fill-color: goldenrod;">Customer, Property & Finance Management Platform</p>
+            <p class="text-muted mb-2" style="font-size: 1rem; -webkit-text-fill-color: lightgoldenrodyellow;">@_CompanyName</p>
             <div class="mb-0">
                 <a class="btn btn btn-outline-secondary btn-sm me-2" asp-page="/Applications/ApplicationIndex">New Application</a>
                 <a class="btn btn-outline-secondary btn-sm me-2" asp-page="/Customers/CustomerIndex">Customers</a>
                 <a class="btn btn-outline-secondary btn-sm me-2" asp-page="/Properties/Index">Properties</a>
             </div>
             <div class="mb-0" style="display: flex; justify-content: space-between;">
-                @if (!string.IsNullOrEmpty(LoggedName)) 
+                @if (!string.IsNullOrEmpty(_LoginName)) 
                 {
-                    <span class="text-white" style="font-size:.6rem;">Welcome, @LoggedName (@LoggedRole)</span>
+                    <span class="text-white" style="font-size:.6rem;">Welcome, @_LoginName (@_UserRole)</span>
                 }
                 else
                 {
@@ -69,7 +76,7 @@
                 }
 
                 <span>
-                    @if (string.IsNullOrEmpty(@LoggedName))
+                    @if (string.IsNullOrEmpty(@_LoginName))
                     {
                         <a href="#" data-bs-toggle="modal" data-bs-target="#loginModal" style="font-size:.8rem; color:#ffffff;">Login</a>
                     }
@@ -122,7 +129,7 @@
                                 <form method="post">
                                     <div class="mb-3">
                                         <label>User Name</label>
-                                        <input type="text" class="form-control" name="UserName" value="khalid" required>
+                                        <input type="text" class="form-control" name="LoginName" value="khalid" required>
                                     </div>
 
                                     <div class="mb-3">

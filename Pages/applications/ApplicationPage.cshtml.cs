@@ -14,6 +14,15 @@ namespace kt_system.Pages.Applications
 {
     public class ApplicationPageModel : PageModel
     {
+        private int _CompanyID => HttpContext.Session.GetInt32("CompanyID") ?? 0;
+        private int _UserID => HttpContext.Session.GetInt32("UserID") ?? 0;
+        private string _LoginName => HttpContext.Session.GetString("LoginName") ?? "";
+        private string _UserRole => HttpContext.Session.GetString("UserRole") ?? "";
+        private string _FullName => HttpContext.Session.GetString("FullName") ?? "";
+
+        public int CompanyID_stngSrvs = Convert.ToInt32(SettingsService.Get("DefaultCompanyID"));
+
+
 
         //Application information
         [BindProperty] public Application App { get; set; } = new();
@@ -58,6 +67,8 @@ namespace kt_system.Pages.Applications
             App.AppDate_usr = DateTime.Today;
             App.AppProduct = "Home Finance";
             App.Stage = "DDEQC";
+            App.CompanyID = _CompanyID;
+
 
             // Customer
             Cust.FirstName = "Fayez";
@@ -143,7 +154,7 @@ namespace kt_system.Pages.Applications
         public void OnGet(int? id, string mode, bool showlog= false)
         {
 
-            if (string.IsNullOrEmpty(HttpContext.Session.GetString("UserName"))) 
+            if (string.IsNullOrEmpty(HttpContext.Session.GetString("LoginName"))) 
             {
                 //HttpContext.Session.SetString("RequestingPage", "/Applications/Application?id=11&mode=Edit");
                 HttpContext.Session.SetString("RequestingPage", "/Applications/ApplicationIndex");
@@ -252,7 +263,7 @@ namespace kt_system.Pages.Applications
         //====================================================================================================================================
         public IActionResult OnPost()
         {
-            string _LoggedName= HttpContext.Session.GetString("UserName");
+            //string _LoginName= HttpContext.Session.GetString("LoginName");
 
             #region Valiation Block
             var errors = ValidateApplication();
@@ -266,6 +277,7 @@ namespace kt_system.Pages.Applications
             }
             #endregion
 
+            //INSERT script
             #region INSERT script (Mode == "New")
             else if (Mode == "New")
             {
@@ -280,6 +292,7 @@ namespace kt_system.Pages.Applications
                     AppDate_usr,
                     AppProduct,
                     Stage,
+                    CompanyID,
 
                     CustomerID,
                     FirstName,
@@ -353,6 +366,7 @@ namespace kt_system.Pages.Applications
                     '{App.AppDate_usr:yyyy-MM-dd}',
                     '{App.AppProduct}',
                     '{App.Stage}',
+                    {_CompanyID},
 
                     {(Cust.CustomerID.HasValue ? Cust.CustomerID.Value.ToString() : "NULL")},
                     '{Cust.FirstName}',
@@ -415,8 +429,8 @@ namespace kt_system.Pages.Applications
                     '{App.SalesName}',
                     '{App.Remarks}',
 
-                    '{_LoggedName}',
-                    '{_LoggedName}'
+                    '{_LoginName}',
+                    '{_LoginName}'
 
                 )";
 
@@ -428,7 +442,7 @@ namespace kt_system.Pages.Applications
                     TempData["alertMessage"] = "New application added successfully.";
                     return RedirectToPage(new{id = App.AppID,mode = "Edit"});
             }
-                #endregion
+                #endregion ewww
 
             #region EDIT script (Mode == "Edit")
             string sqlEdit;
@@ -504,7 +518,7 @@ namespace kt_system.Pages.Applications
                     SalesName='{App.SalesName}',
                     Remarks='{App.Remarks}',
 
-                    LastUpdatedBy ='{_LoggedName}',
+                    LastUpdatedBy ='{_LoginName}',
                     LastUpdatedOn=GETDATE() 
 
                     WHERE AppID={App.AppID}";
@@ -532,7 +546,7 @@ namespace kt_system.Pages.Applications
         //====================================================================================================================================
         private void AppLogHelper (BigInteger AppId, string LogAction)
             {
-                string LogChangedBy =HttpContext.Session.GetString("UserName") ?? "";                   
+                string LogChangedBy =HttpContext.Session.GetString("LoginName") ?? "";                   
                 if (AppId <= 0) return;
 
                 string sql = $@"INSERT INTO AS_Entries_Log
@@ -610,7 +624,8 @@ namespace kt_system.Pages.Applications
                     CreatedOn,
                     LastUpdatedBy,
                     LastUpdatedOn,
-                    CustomerID
+                    CustomerID,
+                    CompanyID
                 )
                 SELECT
                     '{LogAction}',
@@ -686,7 +701,8 @@ namespace kt_system.Pages.Applications
                     CreatedOn,
                     LastUpdatedBy,
                     LastUpdatedOn,
-                    CustomerID
+                    CustomerID,
+                    CompanyID
                 FROM AS_Entries
                 WHERE AppID= " + App.AppID;
 

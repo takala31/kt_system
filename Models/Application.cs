@@ -13,6 +13,7 @@ namespace kt_system.Models
         // References
         public int? CustomerID { get; set; }
         public int? PropertyID { get; set; }
+        public int? CompanyID { get; set; }
 
         // Finance Details
         public decimal? OriginalPrice { get; set; }

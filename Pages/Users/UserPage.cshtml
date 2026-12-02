@@ -4,88 +4,110 @@
     ViewData["Title"] = Model.UserID == 0 ? "New User" : "Edit User";
 }
 
-<h2>@ViewData["Title"]</h2>
 
-@if (!string.IsNullOrEmpty(Model.Message))
-{
-    <div class="alert alert-danger">@Model.Message</div>
-}
+<div class="row justify-content-center">
+    <div class="col-xl-6 col-lg-11">
 
-<form method="post">
-    <input type="hidden" asp-for="UserID" />
+        <h2>@ViewData["Title"]</h2>
 
-    <!-- Account Information -->
-    <div class="card mb-3">
-        <div class="card-header bg-primary text-white">Account Information</div>
-        <div class="card-body">
-            <div class="row g-3">
-                <div class="col-md-3">
-                    <label class="form-label">User Name</label>
-                    <input asp-for="UserName" class="form-control bg-light fw-bold" maxlength="50" />
-                </div>
-                <div class="col-md-3">
-                    <label class="form-label">
-                        Password @(Model.UserID == 0 ? "" : "(blank = keep current)")
-                    </label>
-                    <input asp-for="Password" type="password" class="form-control bg-light fw-bold" autocomplete="new-password" />
-                </div>
-                <div class="col-md-3">
-                    <label class="form-label">Role</label>
-                    <select asp-for="UserRole" class="form-select">
-                        @foreach (string UsrRole in Model.drpUserRoles)
-                        {
-                            <option value="@UsrRole">@UsrRole</option>
-                        }
-                    </select>
+        @if (!string.IsNullOrEmpty(Model.Message))
+        {
+            <div class="alert alert-danger">@Model.Message</div>
+        }
 
-                    @* <select asp-for="UserRole" asp-items="new SelectList(Model.Roles)" class="form-select bg-light fw-bold">
-                    <option value="">-- Select --</option>
-                    </select> *@
-                </div>
-                <div class="col-md-3">
-                    <label class="form-label">Status</label>
-                    <select asp-for="UserStatus" class="form-select">
-                        @foreach (string UsrStatus in Model.drpUserStatus)
-                        {
-                            <option value="@UsrStatus">@UsrStatus</option>
-                        }
-                    </select>
-                    @* <select asp-for="UserStatus" asp-items="new SelectList(Model.Statuses)" class="form-select bg-light fw-bold"></select> *@
+        <form method="post">
+            <input type="hidden" asp-for="UserID" />
+
+            <!-- Personal Information -->
+            <div class="card mb-3">
+                <div class="card-header bg-primary text-white">Personal Information</div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Full Name</label>
+                            <input asp-for="FullName" class="form-control bg-light fw-bold" maxlength="100" />
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Status</label>
+                            <select asp-for="UserStatus" class="form-select bg-light fw-bold">
+                                @foreach (string UsrStatus in Model.drpUserStatus)
+                                {
+                                    <option value="@UsrStatus">@UsrStatus</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row g-3">
+
+                        <div class="col-md-6">
+                            <label class="form-label mt-4">Manager</label>
+                            <select asp-for="UserManager" asp-items="new SelectList(Model.Managers)"
+                                    class="form-select bg-light fw-bold">
+                                <option value="">-- None --</option>
+                            </select>
+                        </div>
+
+
+                        <div class="col-md-6">
+                            <label class="form-label mt-4">Role</label>
+                            <select asp-for="UserRole" class="form-select bg-light fw-bold" value="User" required>
+                                @foreach (string UsrRole in Model.drpUserRoles)
+                                {
+                                    <option value="@UsrRole">@UsrRole</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row g-3">
+
+                        <div class="col-md-6">
+                            <label class="form-label mt-4">Email</label>
+                            <input asp-for="Email" class="form-control bg-light fw-bold" maxlength="100" />
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label mt-4">Password</label>
+                            <input asp-for="Password" type="password" class="form-control bg-light fw-bold" autocomplete="new-password" value="1" />
+                        </div>
+                        <div class="col-md-12">
+                            <label class="form-label">Remarks</label>
+                            <textarea asp-for="Remarks" class="form-control bg-light fw-bold" rows="1" maxlength="1000"></textarea>
+                        </div>
+
+                    </div>
                 </div>
             </div>
-        </div>
-    </div>
+            <br />
+            <!-- Account Information -->
+            <div class="card mb-3">
+                <div class="card-header bg-primary text-white">Account Information</div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Company</label>
+                            <select asp-for="CompanyId" asp-items="Model.drpCompanies"
+                                    class="form-select readonly-field">
+                                <option value="">-- Select Company --</option>
+                            </select>
+                        </div>
 
-    <!-- Personal Information -->
-    <div class="card mb-3">
-        <div class="card-header bg-primary text-white">Personal Information</div>
-        <div class="card-body">
-            <div class="row g-3">
-                <div class="col-md-4">
-                    <label class="form-label">Full Name</label>
-                    <input asp-for="FullName" class="form-control bg-light fw-bold" maxlength="100" />
-                </div>
-                <div class="col-md-4">
-                    <label class="form-label">Email</label>
-                    <input asp-for="Email" class="form-control bg-light fw-bold" maxlength="100" />
-                </div>
-                <div class="col-md-4">
-                    <label class="form-label">Manager</label>
-                    <select asp-for="UserManager" asp-items="new SelectList(Model.Managers)" class="form-select bg-light fw-bold">
-                        <option value="">-- None --</option>
-                    </select>
-                </div>
-                <div class="col-md-12">
-                    <label class="form-label">Remarks</label>
-                    <textarea asp-for="Remarks" class="form-control bg-light fw-bold" rows="3" maxlength="1000"></textarea>
+                        <div class="col-md-6">
+                            <label class="form-label">Login Name</label>
+                            <input asp-for="LoginName" class="form-control readonly-field" maxlength="50" readonly />
+                        </div>
+                    </div>
                 </div>
             </div>
-        </div>
-    </div>
 
-    <!-- Buttons -->
-    <div class="mb-4">
-        <button type="submit" class="btn btn-primary px-4">Save</button>
-        <a asp-page="/Users/UserIndex" class="btn btn-secondary px-4">User List</a>
+            <!-- Buttons -->
+            <div class="d-flex justify-content-end gap-2 mb-4">
+                <button type="submit" class="btn btn-primary px-4">Save</button>
+                <a href="/Users/UserPage?mode=New&loadsample=true" class="btn btn-success">New</a>
+                <a asp-page="/Users/UserIndex" class="btn btn-secondary px-4">User List</a>
+            </div>
+        </form>
     </div>
-</form>
+</div>

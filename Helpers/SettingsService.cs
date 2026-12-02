@@ -42,6 +42,11 @@ namespace kt_system.Helpers
 
             SettingsService.Load();
         }
+
+        internal static void SaveSetting(string v1, int v2)
+        {
+            throw new NotImplementedException();
+        }
     }
 }
 
