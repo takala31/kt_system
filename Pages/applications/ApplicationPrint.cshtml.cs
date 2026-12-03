@@ -252,7 +252,7 @@ namespace kt_system.Pages.Applications
         //====================================================================================================================================
         public IActionResult OnPost()
         {
-            string _LoggedName= HttpContext.Session.GetString("UserName");
+            string _LoggedName= HttpContext.Session.GetString("LoginName");
 
             #region Valiation Block
             var errors = ValidateApplication();
@@ -532,7 +532,7 @@ namespace kt_system.Pages.Applications
         //====================================================================================================================================
         private void AppLogHelper (BigInteger AppId, string LogAction)
             {
-                string LogChangedBy =HttpContext.Session.GetString("UserName") ?? "";                   
+                string LogChangedBy =HttpContext.Session.GetString("LoginName") ?? "";                   
                 if (AppId <= 0) return;
 
                 string sql = $@"INSERT INTO AS_Entries_Log

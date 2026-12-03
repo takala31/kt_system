@@ -1,8 +1,15 @@
 ﻿@page
 @model kt_system.Pages.Applications.ApplicationIndexModel
 
+
+@{
+    var _CompanyName_stngSrvs = HttpContext.Session.GetString("CompanyName_stngSrvs");
+    var _CompanyName = HttpContext.Session.GetString("CompanyName");
+    var _CompanyID = HttpContext.Session.GetInt32("CompanyID") ?? 0;
+}
+
 <div class="d-flex justify-content-between align-items-center mb-3">
-    <h3 class="mb-0">Applications</h3>
+    <h3 class="mb-0">Applications - (@_CompanyName - @_CompanyID) </h3>
     <a asp-page="/Applications/ApplicationPage" class="btn btn-primary" asp-route-loadsample="true" asp-route-mode="New">New Application</a>
 </div>
 
@@ -127,9 +134,9 @@ else
                     <th>Original Price</th>
                     <th>Downpayment</th>
                     <th>NFA</th>
-                    <th>CompanyID</th>
                     <th>User</th>
                     <th>Stage</th>
+                    <th>CompanyID</th>
                     <th>Actions</th>
                     <th>Print</th>
                 </tr>
@@ -141,34 +148,18 @@ else
                     <tr>
                         <td>@row["AppID"]</td>
                         <td>@row["AppID_usr"]</td>
-
-                        <td>
-                            @row["FirstName"]
-                            @row["LastName"]
-                        </td>
-
+                        <td>@row["FirstName"] @row["LastName"] </td>
                         <td>@row["Nationality"]</td>
-
                         <td>@row["Employer"]</td>
-
                         <td>@row["AppProduct"]</td>
-
                         <td>@Convert.ToDecimal(row["OriginalPrice"]).ToString("N0")</td>
                         <td>@Convert.ToDecimal(row["Downpayment"]).ToString("N0")</td>
                         <td>@Convert.ToDecimal(row["NFA"]).ToString("N0")</td>
-
-                        <td>@row["CompanyID"]</td>
                         <td>@row["CreatedBy"]</td>
-
                         <td>@row["Stage"]</td>
-
-                        <td>
-                            <a asp-page="ApplicationPage" asp-route-id="@row["AppID"]" asp-route-mode="Edit">Edit</a>
-                        </td>
-
-                        <td>
-                            <a asp-page="ApplicationPrint" asp-route-id="@row["AppID"]" asp-route-mode="Edit">Print</a>
-                        </td>
+                        <td>@row["CompanyID"]</td>
+                        <td><a asp-page="ApplicationPage" asp-route-id="@row["AppID"]" asp-route-mode="Edit">Edit</a></td>
+                        <td><a asp-page="ApplicationPrint" asp-route-id="@row["AppID"]" asp-route-mode="Edit">Print</a></td>
 
                     </tr>
                 }

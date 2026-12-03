@@ -1,8 +1,15 @@
 ﻿@page
 @model kt_system.Pages.Customers.CustomerIndexModel
 
+@{
+    var _CompanyName_stngSrvs = HttpContext.Session.GetString("CompanyName_stngSrvs");
+    var _CompanyName= HttpContext.Session.GetString("CompanyName");
+    var _CompanyID = HttpContext.Session.GetInt32("CompanyID") ?? 0;
+
+}
+
 <div class="d-flex justify-content-between align-items-center mb-3">
-    <h3 class="mb-0">Customers</h3>
+    <h3 class="mb-0">Customers - (@_CompanyName - @_CompanyID)</h3>
     <a asp-page="/Customers/CustomerPage" class="btn btn-primary" asp-route-loadsample="true" asp-route-mode="New">New Customer</a>
 </div>
 
@@ -140,6 +147,7 @@ else
                     <th>ID Expiry</th>
                     <th>Pass No</th>
                     <th>Status</th>
+                    <th>CompanyID</th>
                     <th>Action</th>
                 </tr>
             </thead>
@@ -159,6 +167,7 @@ else
                         <td>@row["EmiratesIDExpiry"]</td>
                         <td>@row["PassportNumber"]</td>
                         <td>@row["CustomerStatus"]</td>
+                        <td>@row["CompanyID"]</td>
                         <td>
                             <a asp-page="CustomerPage" asp-route-id="@row["CustomerID"]">Edit</a>
                             <a asp-page="Delete" asp-route-id="@row["CustomerID"]">Del</a>

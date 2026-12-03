@@ -19,6 +19,8 @@
 
     var _CompanyID = Context.Session.GetInt32("CompanyID");
     var _CompanyName = Context.Session.GetString("CompanyName");
+    var _CompanyID_stngSrvs = Context.Session.GetInt32("CompanyID_stngSrvs");
+    var _CompanyName_stngSrvs = Context.Session.GetString("CompanyName_stngSrvs");
 }
 
 <body>
@@ -37,7 +39,8 @@
                     {
                         <span class="text-white" style="font-size:.6rem;">Welcome, @_FullName (@_UserID) (@_LoginName) (@_UserRole)</span>
                         <br />
-                        <span class="text-white" style="font-size:.6rem;">Company: @_CompanyName</span>
+                        <div class="text-white" style="font-size:.6rem;">User Company: @_CompanyName (@_CompanyID)</div>
+                        <div class="text-white" style="font-size:.6rem;">Deflt Company: @_CompanyName_stngSrvs (@_CompanyID_stngSrvs)</div>
                     }
 
                     @* <span class="text-white" style="font-size:.6rem;">Welcome, @LoggedName - @LoggedRole |Version 1.0</span> *@

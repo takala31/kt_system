@@ -9,8 +9,16 @@ namespace kt_system.Pages.Customers
 {
     public class CustomerPageModel : PageModel
     {
-        [BindProperty]
-        public int CustomerID { get; set; }
+        private int _CompanyID => HttpContext.Session.GetInt32("CompanyID") ?? 0;
+        private int _UserID => HttpContext.Session.GetInt32("UserID") ?? 0;
+        private string _LoginName => HttpContext.Session.GetString("LoginName") ?? "";
+        private string _UserRole => HttpContext.Session.GetString("UserRole") ?? "";
+        private string _FullName => HttpContext.Session.GetString("FullName") ?? "";
+
+        public int CompanyID_stngSrvs = Convert.ToInt32(SettingsService.Get("DefaultCompanyID"));
+
+
+        [BindProperty] public int CustomerID { get; set; }
         [BindProperty] public string? FirstName { get; set; }
         [BindProperty] public string? MiddleName { get; set; }
         [BindProperty] public string? LastName { get; set; }
@@ -60,14 +68,14 @@ namespace kt_system.Pages.Customers
             //if (string.IsNullOrEmpty(HttpContext.Session.GetString("UserName"))) {Response.Redirect("/Account/Login"); return;}
             //if (string.IsNullOrEmpty(HttpContext.Session.GetString("UserName"))) { Response.Redirect("/Index?login=1"); return; }
 
-            if (string.IsNullOrEmpty(HttpContext.Session.GetString("UserName")))
+            if (string.IsNullOrEmpty(HttpContext.Session.GetString("LoginName")))
             {
                 HttpContext.Session.SetString("RequestingPage", "/customers/CustomerIndex");
                 Response.Redirect("/Index?login=1"); return;
             }
 
             LoadPageData();
-            CustomerID = Convert.ToInt32(DaoHelper.DMax("CustomerID", "Customers", "1=1"))+1;
+            CustomerID = Convert.ToInt32(DaoHelper.DMax("CustomerID", "AS_Customers", "1=1"))+1;
             Mode = HttpContext.Session.GetString("SaveStatus");
 
             DummyEntry = "yes";
@@ -118,7 +126,7 @@ namespace kt_system.Pages.Customers
 
 
             Mode = "Not New";
-            string sql = $"SELECT * FROM Customers WHERE CustomerID = {id}";
+            string sql = $"SELECT * FROM AS_Customers WHERE CustomerID = {id}";
 
             DataTable dt = DaoHelper.GetDataTable(sql);
 
@@ -167,7 +175,7 @@ namespace kt_system.Pages.Customers
             if (Mode == "New")
             {
                 sql = $@"
-                INSERT INTO Customers
+                INSERT INTO AS_Customers
                     (
                         FirstName,
                         MiddleName,
@@ -201,7 +209,8 @@ namespace kt_system.Pages.Customers
 
                         CreatedOn,
                         IsActive,
-                        CustomerStatus
+                        CustomerStatus,
+                        CompanyID
 
                     )
                     VALUES
@@ -237,13 +246,14 @@ namespace kt_system.Pages.Customers
 
                         GETDATE(),
                         1,
-                        '{CustomerStatus}'
+                        '{CustomerStatus}',
+                        {_CompanyID}
                     )";
             }
             else                                //if (Mode != "New") //Not new record. Save changes to an existing record
             {
                 sql = $@"
-                        UPDATE Customers
+                        UPDATE AS_Customers
                         SET
                             FirstName = '{FirstName}',
                             MiddleName = '{MiddleName}',
@@ -277,7 +287,8 @@ namespace kt_system.Pages.Customers
                             POBox = '{POBox}',
                             
                             IsActive=1,
-                            CustomerStatus = '{CustomerStatus}'
+                            CustomerStatus = '{CustomerStatus}',
+                            CompanyID = {_CompanyID}
 
                         WHERE CustomerID = {CustomerID}";
 

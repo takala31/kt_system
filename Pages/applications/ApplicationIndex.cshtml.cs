@@ -7,9 +7,15 @@ namespace kt_system.Pages.Applications
 {
     public class ApplicationIndexModel : PageModel
     {
-        public int _CompanyID => HttpContext.Session.GetInt32("CompanyID") ?? 0;
-        public string _LoginName => HttpContext.Session.GetString("LoginName") ?? "";
-        public string _UserRole => HttpContext.Session.GetString("UserRole") ?? "";
+        private int _CompanyID => HttpContext.Session.GetInt32("CompanyID") ?? 0;
+        private int _UserID => HttpContext.Session.GetInt32("UserID") ?? 0;
+        private string _LoginName => HttpContext.Session.GetString("LoginName") ?? "";
+        private string _UserRole => HttpContext.Session.GetString("UserRole") ?? "";
+        private string _FullName => HttpContext.Session.GetString("FullName") ?? "";
+        private int _CompanyID_stngSrvs => HttpContext.Session.GetInt32("CompanyID_stngSrvs") ?? 0;
+        private string _CompanyName_stngSrvs => HttpContext.Session.GetString("DefaultCompanyName") ?? "";
+
+
 
         public int AllCount { get; set; }
         public int LeadCount { get; set; }

@@ -80,64 +80,99 @@ namespace kt_system.Pages.Users
         //OnGet start
         public void OnGet(string? statusPassed, string? searchText)
         {
-            //if (string.IsNullOrEmpty(HttpContext.Session.GetString("UserName"))) { Response.Redirect("/Index?login=1"); return; }
+            //**********************
+            LoadCounts();
+            LoadPerformance();
+
             if (string.IsNullOrEmpty(_LoginName))
             {
                 HttpContext.Session.SetString("RequestingPage", "/users/userindex");
                 Response.Redirect("/Index?login=1"); return;
             }
 
-            LoadCounts();
-            LoadPerformance();
 
-            if (string.IsNullOrEmpty(statusPassed) && string.IsNullOrEmpty(searchText))
-                if (SettingsService.GetBool("ListAllOnOpen"))
-                {
-                    int pSize = Convert.ToInt16(SettingsService.Get("DefaultPageSize"));
-                    string sql2 = "SELECT TOP " + pSize + " * FROM As_Users WHERE CompanyId=" + _CompanyID;
-                    users = DaoHelper.DList(sql2);
-                    return;
-                }
-                else
-                {
-                    return;
-                }
-
-            //Search parameters
-            //Status= statusPassed;
-            SearchText = searchText;
-            string sql = "SELECT * FROM As_Users WHERE CompanyId=" + _CompanyID;
-
-            if (string.IsNullOrEmpty(statusPassed) && string.IsNullOrEmpty(searchText))
+            string sql;
+            if (!SettingsService.GetBool("ListAllOnOpen"))
             {
-                //sql += " ORDER BY UserID DESC";
-                //users = DaoHelper.DList(sql);
-
-                ////users = new();
-                //return;
+                sql = $@"SELECT TOP 0 * FROM As_Users WHERE 1=1";
+            }
+            else
+            {
+                int pSize = Convert.ToInt16(SettingsService.Get("DefaultPageSize"));
+                sql = "SELECT TOP " + pSize + " * FROM As_Users WHERE 1=1";
             }
 
-            if (!string.IsNullOrEmpty(statusPassed) && statusPassed != "All")
-            {
-                sql += $" AND UserStatus='{statusPassed}'";
-                users = DaoHelper.DList(sql);
-            }
+            if (_UserRole == "SuperAdmin") sql = sql;
+            if (_UserRole == "Admin") sql += $@" AND CompanyID= {_CompanyID}";
+            if (_UserRole == "User") sql += $@" AND CompanyID= {_CompanyID} AND UserID= '{_UserID}'";
+            if (!string.IsNullOrEmpty(statusPassed)) sql += $" AND UserStatus'= '{statusPassed}'";
 
             if (!string.IsNullOrEmpty(searchText))
             {
-                sql += $@"
-                        AND (
+                sql += $@" AND (
                             FullName LIKE '%{searchText}%'
                             OR UserRole LIKE '%{searchText}%'
                             OR UserStatus LIKE '%{searchText}%'
                             OR UserManager LIKE '%{searchText}%'
                             OR UserID LIKE '%{searchText}%'
-            )";
+                        )";
             }
-
-            sql += " ORDER BY UserID DESC";
-
+            sql += " ORDER BY CompanyID, FullName";
             users = DaoHelper.DList(sql);
+            //RecFound = users.Count();
+
+
+
+
+            //**********************
+            //if (string.IsNullOrEmpty(statusPassed) && string.IsNullOrEmpty(searchText))
+            //    if (SettingsService.GetBool("ListAllOnOpen"))
+            //    {
+            //        int pSize = Convert.ToInt16(SettingsService.Get("DefaultPageSize"));
+            //        string sql2 = "SELECT TOP " + pSize + " * FROM As_Users WHERE CompanyId=" + _CompanyID;
+            //        users = DaoHelper.DList(sql2);
+            //        return;
+            //    }
+            //    else
+            //    {
+            //        return;
+            //    }
+
+            ////Search parameters
+            ////Status= statusPassed;
+            //SearchText = searchText;
+            //string sql = "SELECT * FROM As_Users WHERE CompanyId=" + _CompanyID;
+
+            //if (string.IsNullOrEmpty(statusPassed) && string.IsNullOrEmpty(searchText))
+            //{
+            //    //sql += " ORDER BY UserID DESC";
+            //    //users = DaoHelper.DList(sql);
+
+            //    ////users = new();
+            //    //return;
+            //}
+
+            //if (!string.IsNullOrEmpty(statusPassed) && statusPassed != "All")
+            //{
+            //    sql += $" AND UserStatus='{statusPassed}'";
+            //    users = DaoHelper.DList(sql);
+            //}
+
+            //if (!string.IsNullOrEmpty(searchText))
+            //{
+            //    sql += $@"
+            //            AND (
+            //                FullName LIKE '%{searchText}%'
+            //                OR UserRole LIKE '%{searchText}%'
+            //                OR UserStatus LIKE '%{searchText}%'
+            //                OR UserManager LIKE '%{searchText}%'
+            //                OR UserID LIKE '%{searchText}%'
+            //)";
+            //}
+
+            //sql += " ORDER BY UserID DESC";
+
+            //users = DaoHelper.DList(sql);
         }
     }
 }

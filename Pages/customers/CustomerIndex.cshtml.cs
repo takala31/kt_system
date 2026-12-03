@@ -1,15 +1,22 @@
 using kt_system.Helpers;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using System;
+using System.ComponentModel.Design;
 using System.Runtime.CompilerServices;
 
 namespace kt_system.Pages.Customers
 {
     public class CustomerIndexModel : PageModel
     {
-        private string _UserRole => HttpContext.Session.GetString("UserRole") ?? "";
+        private int _CompanyID => HttpContext.Session.GetInt32("CompanyID") ?? 0;
+        private int _UserID => HttpContext.Session.GetInt32("UserID") ?? 0;
         private string _LoginName => HttpContext.Session.GetString("LoginName") ?? "";
-        private int _CompanyId => HttpContext.Session.GetInt32("CompanyID") ?? 0;
+        private string _UserRole => HttpContext.Session.GetString("UserRole") ?? "";
+        private string _FullName => HttpContext.Session.GetString("FullName") ?? "";
+
+        public int CompanyID_stngSrvs = Convert.ToInt32(SettingsService.Get("DefaultCompanyID"));
+
+
 
         public List<Dictionary<string, object>> Customers { get; set; }= new();
         public int AllCount { get; set; }
@@ -26,19 +33,19 @@ namespace kt_system.Pages.Customers
 
         private void LoadCounts()
         {
-            AllCount = DaoHelper.DCount("Customers", "1=1");
-            activeCount = DaoHelper.DCount("Customers", "CustomerStatus='active'");
-            inactiveCount = DaoHelper.DCount("Customers", "CustomerStatus='inactive'");
-            advocateCount = DaoHelper.DCount("Customers", "CustomerStatus='advocate'");
-            qualifiedCount = DaoHelper.DCount("Customers", "CustomerStatus='qualified'");
-            repeat_customerCount = DaoHelper.DCount("Customers", "CustomerStatus='repeat_customer'");
-            prospectCount = DaoHelper.DCount("Customers", "CustomerStatus='prospect'");
+            AllCount = DaoHelper.DCount("AS_Customers", $"CompanyID = {_CompanyID}");
+            activeCount = DaoHelper.DCount("AS_Customers", $"CompanyID= {_CompanyID} AND CustomerStatus='active'");
+            inactiveCount = DaoHelper.DCount("AS_Customers", $"CompanyID= {_CompanyID} AND CustomerStatus='inactive'");
+            advocateCount = DaoHelper.DCount("AS_Customers", $"CompanyID= {_CompanyID} AND CustomerStatus='advocate'");
+            qualifiedCount = DaoHelper.DCount("AS_Customers", $"CompanyID= {_CompanyID} AND CustomerStatus='qualified'");
+            repeat_customerCount = DaoHelper.DCount("AS_Customers", $"CompanyID= {_CompanyID} AND CustomerStatus='repeat_customer'");
+            prospectCount = DaoHelper.DCount("AS_Customers", $"CompanyID= {_CompanyID} AND CustomerStatus='prospect'");
         }
 
         private void LoadList()
         {
             int pSize = Convert.ToInt16(SettingsService.Get("DefaultPageSize")); 
-            string sql = "SELECT TOP " + pSize +  " * FROM Customers WHERE 1=1";            
+            string sql = "SELECT TOP " + pSize +  " * FROM AS_Customers WHERE 1=1";            
             Customers = DaoHelper.DList(sql);
         }
 
@@ -54,40 +61,24 @@ namespace kt_system.Pages.Customers
 
             LoadCounts();
 
-            if (string.IsNullOrEmpty(statusPassed) && string.IsNullOrEmpty(searchText))
-                if (SettingsService.GetBool("ListAllOnOpen"))
-                {
-                    int pSize = Convert.ToInt16(SettingsService.Get("DefaultPageSize"));
-                    string sql2 = "SELECT TOP " + pSize + " * FROM Customers WHERE 1=1";
-                    Customers = DaoHelper.DList(sql2);
-                    return;
-                }
-                else
-                {
-                    return;
-                }
-
-
-
-            //statusPassed2 = statusPassed;
-
-            //if (string.IsNullOrEmpty(statusPassed) && string.IsNullOrEmpty(searchText))
-            //{
-            //    Apps = new();
-            //    return;
-            //}
-
-
-            string sql = "SELECT * FROM Customers WHERE 1=1";
-            if (!string.IsNullOrEmpty(statusPassed) && statusPassed != "All")
+            string sql;
+            if (!SettingsService.GetBool("ListAllOnOpen"))
             {
-                sql += $" AND CustomerStatus='{statusPassed}'";
+                sql = $@"SELECT TOP 0 * FROM AS_Customers WHERE 1=1";
             }
-                            //CustomerID = '{searchText}'
+            else
+            {
+                int pSize = Convert.ToInt16(SettingsService.Get("DefaultPageSize"));
+                sql = "SELECT TOP " + pSize + " * FROM AS_Customers WHERE 1=1";
+            }
+
+            if (_UserRole == "SuperAdmin") sql = sql;
+            if (_UserRole == "Admin" || _UserRole == "User") sql += $@" AND CompanyID= {_CompanyID}";
+            if (!string.IsNullOrEmpty(statusPassed)) sql += $" AND CustomerStatus'= '{statusPassed}'";
 
             if (!string.IsNullOrEmpty(searchText))
             {
-                sql += $@"AND (
+                sql += $@" AND (
                             FirstName LIKE '%{searchText}%'
                             OR MiddleName LIKE '%{searchText}%'
                             OR LastName LIKE '%{searchText}%'
@@ -97,53 +88,12 @@ namespace kt_system.Pages.Customers
                             OR PassportNumber LIKE '%{searchText}%'
                             OR Nationality LIKE '%{searchText}%'
                             OR Remarks LIKE '%{searchText}%'
-            )";
+                        )";
             }
-
-            sql += " ORDER BY CustomerID DESC";
+            sql += " ORDER BY CompanyID, FirstName";
             Customers = DaoHelper.DList(sql);
+            //RecFound = Customers.Count();
+
         }
     }
 }
-
-/*
-            //else {sql = @"SELECT CustomerID,FirstName,LastName,MiddleName,AraName,DOB,Nationality,Mobile,Email,EmiratesID,EmiratesIDExpiry,PassportNumber,CustomerStatus FROM Customers";}
-
-            LoadPageData();
-
-            //Search parameters
-            Stage = stagePassed;
-            SearchText = searchText;
-            string sql = "SELECT * FROM AS_Entries WHERE 1=1";
-
-            if (string.IsNullOrEmpty(stagePassed) && string.IsNullOrEmpty(searchText))
-            {
-                Apps = new();
-                return;
-            }
-
-            if (!string.IsNullOrEmpty(stagePassed) && stagePassed != "All")
-            {
-                sql += $" AND Stage='{stagePassed}'";
-            }
-
-            if (!string.IsNullOrEmpty(searchText))
-            {
-                sql += $@"
-                        AND (
-                            FirstName LIKE '%{searchText}%'
-                            OR MiddleName LIKE '%{searchText}%'
-                            OR LastName LIKE '%{searchText}%'
-                            OR CONCAT(FirstName,' ',MiddleName,' ',LastName) LIKE '%{searchText}%'
-                            OR AraName LIKE '%{searchText}%'
-                            OR AppID_usr LIKE '%{searchText}%'
-                            OR Employer LIKE '%{searchText}%'
-                            OR Nationality LIKE '%{searchText}%'
-                            OR Stage LIKE '%{searchText}%'
-            )";
-            }
-
-            sql += " ORDER BY AppID DESC";
-
-            Apps = DaoHelper.DList(sql);
- */

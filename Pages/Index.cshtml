@@ -21,8 +21,12 @@
         var _UserRole = HttpContext.Session.GetString("UserRole");
 
         var _CompanyID = HttpContext.Session.GetInt32("CompanyID");
+        var _CompanyName = HttpContext.Session.GetString("CompanyName");
+        var _CompanyID_stngSrvs = kt_system.Helpers.SettingsService.Get("DefaultCompanyID");
+        var _CompanyName_stngSrvs = kt_system.Helpers.SettingsService.Get("DefaultCompanyName");
+
         // var _CompanyName = HttpContext.Session.GetString("CompanyName");
-        var _CompanyName = HttpContext.Session.GetString("CompanyName") ?? kt_system.Helpers.SettingsService.Get("DefaultCompanyName");
+        // var _CompanyName = HttpContext.Session.GetString("CompanyName") ?? kt_system.Helpers.SettingsService.Get("DefaultCompanyName");
     }
 
     @* @if (string.IsNullOrEmpty(_CompanyName)) _CompanyName = kt_system.Helpers.SettingsService.Get("DefaultCompanyName"); *@
@@ -58,7 +62,7 @@
 
 
             <p class="text-muted mb-0" style="font-size: .9rem; -webkit-text-fill-color: goldenrod;">Customer, Property & Finance Management Platform</p>
-            <p class="text-muted mb-2" style="font-size: 1rem; -webkit-text-fill-color: lightgoldenrodyellow;">@_CompanyName</p>
+            <p class="text-muted mb-2" style="font-size: 1rem; -webkit-text-fill-color: lightgoldenrodyellow;">@_CompanyName (@_CompanyID)</p>
             <div class="mb-0">
                 <a class="btn btn btn-outline-secondary btn-sm me-2" asp-page="/Applications/ApplicationIndex">New Application</a>
                 <a class="btn btn-outline-secondary btn-sm me-2" asp-page="/Customers/CustomerIndex">Customers</a>
