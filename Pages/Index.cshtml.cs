@@ -12,7 +12,6 @@ namespace kt_system.Pages
         private string _LoginName => HttpContext.Session.GetString("LoginName") ?? "";
         private string _UserRole => HttpContext.Session.GetString("UserRole") ?? "";
         private string _FullName => HttpContext.Session.GetString("FullName") ?? "";
-
         private int _CompanyID => HttpContext.Session.GetInt32("CompanyID") ?? 0;
         private string _CompanyName => HttpContext.Session.GetString("CompanyName") ?? "";
 

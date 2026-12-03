@@ -10,6 +10,7 @@ namespace kt_system.Pages.Customers
     public class CustomerPageModel : PageModel
     {
         private int _CompanyID => HttpContext.Session.GetInt32("CompanyID") ?? 0;
+        private string _CompanyName => HttpContext.Session.GetString("CompanyName") ?? "";
         private int _UserID => HttpContext.Session.GetInt32("UserID") ?? 0;
         private string _LoginName => HttpContext.Session.GetString("LoginName") ?? "";
         private string _UserRole => HttpContext.Session.GetString("UserRole") ?? "";
@@ -40,6 +41,8 @@ namespace kt_system.Pages.Customers
         [BindProperty] public string? City { get; set; }
         [BindProperty] public string? Area { get; set; }
         [BindProperty] public string? CustomerStatus { get; set; }
+        [BindProperty] public int CompanyID { get; set; }
+        [BindProperty] public string? CompanyName { get; set; }
         
 
         [BindProperty] public string? AddressLine1 { get; set; }
@@ -48,7 +51,10 @@ namespace kt_system.Pages.Customers
 
 
         public List<Dictionary<string, object>> drpCustomerStatus { get; set; } = new();
-        public List<Dictionary<string, object>> drpNationality { get; set; } = new();        
+        public List<Dictionary<string, object>> drpNationality { get; set; } = new();
+
+        //public List<SelectListItem> drpCompanies { get; set; } = new();
+
         [BindProperty] public string Mode { get; set; }   // "New" or "Edit"
 
 
@@ -56,6 +62,7 @@ namespace kt_system.Pages.Customers
         {
             drpCustomerStatus = DaoHelper.DList(@"SELECT Description As CustomerStatus FROM GeneralCodes where CodeCategory='CustomerStatus'");
             drpNationality = DaoHelper.DList(@"SELECT Description As Nationality FROM GeneralCodes where CodeCategory='Nationality'");
+            //drpCompanies = DaoHelper.GetCompanies();
         }
 
         //====================================================================================================================================
@@ -76,6 +83,9 @@ namespace kt_system.Pages.Customers
 
             LoadPageData();
             CustomerID = Convert.ToInt32(DaoHelper.DMax("CustomerID", "AS_Customers", "1=1"))+1;
+            CompanyID = _CompanyID;
+            CompanyName = _CompanyName;
+
             Mode = HttpContext.Session.GetString("SaveStatus");
 
             DummyEntry = "yes";

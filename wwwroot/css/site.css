@@ -131,12 +131,16 @@ body {
         padding: 8px;
     }
 
-.readonly-field {
+.readonly-field1 {
     background-color: #fff3cd !important;
     font-weight: bold;
 }
 
-
+.readonly-field {
+    background-color: #fff3cd !important;
+    color: gainsboro;
+    font-weight: bold;
+}
 
 
 
