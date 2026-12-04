@@ -10,9 +10,15 @@ namespace kt_system.Pages.GeneralCodes
         [BindProperty]
         public GeneralCode GC { get; set; } = new();
 
+        private string _LoginName => HttpContext.Session.GetString("LoginName") ?? "";
+
+
         public void OnGet(string? category = null)
         {
-            if (string.IsNullOrEmpty(HttpContext.Session.GetString("LoginName"))) { Response.Redirect("/Index?login=1"); return; }
+            //if (string.IsNullOrEmpty(HttpContext.Session.GetString("LoginName"))) { Response.Redirect("/Index?login=1"); return; }
+
+            if (string.IsNullOrEmpty(_LoginName)) {Response.Redirect("/Index?login=1"); return; }
+            AuditHelper.Log("GeneralCodes", "", "PageOpen", "pages/GeneralCodes/Create", "", _LoginName, "PageOpen", HttpContext); //--log in AuditLog (LoginSuccess)------
 
             GC.CodeCategory = category;
 

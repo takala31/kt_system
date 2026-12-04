@@ -15,14 +15,21 @@ namespace kt_system.Pages.GeneralCodes
         [BindProperty(SupportsGet = true)]
         public string? SelectedCategory { get; set; }
 
+
+        private string _LoginName => HttpContext.Session.GetString("LoginName") ?? "";
+
+
         public void OnGet()
         {
             //if (string.IsNullOrEmpty(HttpContext.Session.GetString("UserName"))) {Response.Redirect("/Index?login=1"); return; }
-            if (string.IsNullOrEmpty(HttpContext.Session.GetString("LoginName")))
+            if (string.IsNullOrEmpty(_LoginName))
             {
                 HttpContext.Session.SetString("RequestingPage", "/GeneralCodes/index");
                 Response.Redirect("/Index?login=1"); return;
             }
+            
+            AuditHelper.Log("GeneralCodes", "", "PageOpen", "pages/GeneralCodes/Index", "", _LoginName, "PageOpen", HttpContext); //--log in AuditLog (LoginSuccess)------
+
 
             LoadCategories();
 

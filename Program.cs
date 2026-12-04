@@ -11,7 +11,7 @@ var app = builder.Build();
 
 
 // 1. Register ALL services before Build()
-app.UseSession();
+//app.UseSession();
 
 
 // 2. Configure the middleware pipeline after Build()
@@ -22,7 +22,7 @@ app.UseRouting();
 app.UseSession();          // once, after UseRouting, before MapRazorPages
 app.MapRazorPages();
 
-SettingsService.Load();
+//SettingsService.Load();
 
 app.Run();
 

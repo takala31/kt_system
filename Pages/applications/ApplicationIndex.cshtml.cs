@@ -73,6 +73,8 @@ namespace kt_system.Pages.Applications
                 Response.Redirect("/Index?login=1"); return;
             }
 
+            AuditHelper.Log("applications", "", "PageOpen", "pages/applications/ApplicationIndex", "", _LoginName, "PageOpen", HttpContext); //--log in AuditLog (LoginSuccess)------
+
 
             string sql;
             if (!SettingsService.GetBool("ListAllOnOpen"))

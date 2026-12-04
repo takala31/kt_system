@@ -22,8 +22,9 @@
 
         var _CompanyID = HttpContext.Session.GetInt32("CompanyID");
         var _CompanyName = HttpContext.Session.GetString("CompanyName");
-        var _CompanyID_stngSrvs = kt_system.Helpers.SettingsService.Get("DefaultCompanyID");
-        var _CompanyName_stngSrvs = kt_system.Helpers.SettingsService.Get("DefaultCompanyName");
+
+        // var _CompanyID_stngSrvs = kt_system.Helpers.SettingsService.Get("DefaultCompanyID");
+        // var _CompanyName_stngSrvs = kt_system.Helpers.SettingsService.Get("DefaultCompanyName");
 
         // var _CompanyName = HttpContext.Session.GetString("CompanyName");
         // var _CompanyName = HttpContext.Session.GetString("CompanyName") ?? kt_system.Helpers.SettingsService.Get("DefaultCompanyName");
@@ -133,7 +134,7 @@
                                 <form method="post">
                                     <div class="mb-3">
                                         <label>User Name</label>
-                                        <input type="text" class="form-control" name="LoginName" value="khalid" required>
+                                        <input type="text" class="form-control" name="LoginName" value="KT001" required>
                                     </div>
 
                                     <div class="mb-3">

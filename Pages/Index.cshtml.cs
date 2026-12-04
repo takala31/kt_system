@@ -23,46 +23,16 @@ namespace kt_system.Pages
             _logger = logger;
         }
 
-
-        //public IActionResult OnPost()
-        //{
-        //    string sql = $@"
-        //        SELECT *
-        //        FROM AS_Users
-        //        WHERE UserName = '{UserName}'
-        //        AND PasswordHash = '{Password}'
-        //        AND UserStatus = 'Active'
-        //    ";
-
-        //    DataTable dt = DaoHelper.GetDataTable(sql);
-
-        //    if (dt.Rows.Count == 0)
-        //    {
-        //        TempData["alertColor"] = "danger";
-        //        TempData["alertMessage"] ="Invalid Username or Password.";
-
-        //        return Page();
-        //    }
-
-        //    DataRow r = dt.Rows[0];
-
-        //    HttpContext.Session.SetString("UserID",r["UserID"].ToString());
-        //    HttpContext.Session.SetString("UserName",r["UserName"].ToString());
-        //    HttpContext.Session.SetString("FullName",r["FullName"].ToString());
-        //    HttpContext.Session.SetString("UserRole",r["UserRole"].ToString());
-        //    TempData["alertColor"] = "success";
-        //    TempData["alertMessage"] ="Welcome back " +r["FullName"].ToString();
-        //    return RedirectToPage("/Applications/Index");
-        //}
-
         public IActionResult OnPost()
         {
+            SettingsService.Load();
             string status = DaoHelper.DLookup("UserStatus","As_Users", "LoginName='" + LoginName + "'");
 
             if (string.IsNullOrEmpty(status))
             {
                 TempData["alertColor"] = "danger";
                 TempData["alertMessage"] = "Invalid Username";
+                AuditHelper.Log("Login", "", "LoginFailed-Invalid Username", "", "", LoginName, "Login", HttpContext); //--log in AuditLog (LoginSuccess)------
                 return Page();
             }
 
@@ -70,6 +40,7 @@ namespace kt_system.Pages
             {
                 TempData["alertColor"] = "danger";
                 TempData["alertMessage"] = "User not active : " + status;
+                AuditHelper.Log("Login", "", "LoginFailed-User not active", "", "", LoginName, "Login", HttpContext); //--log in AuditLog (LoginSuccess)------
                 return Page();
             }
 
@@ -79,6 +50,7 @@ namespace kt_system.Pages
             {
                 TempData["alertColor"] = "danger";
                 TempData["alertMessage"] = "Wrong Password";
+                AuditHelper.Log("Login", "", "LoginFailed-Wrong Password", "", "", LoginName, "Login", HttpContext); //--log in AuditLog (LoginSuccess)------
                 return Page();
             }
 
@@ -88,7 +60,9 @@ namespace kt_system.Pages
             if (dt.Rows.Count == 0)
             {
                 TempData["alertColor"] = "danger";
-                TempData["alertMessage"] = "Invalid Username or Password.";
+                TempData["alertMessage"] = "Invalid Username or Password.";                
+                AuditHelper.Log("Login", "", "LoginFailed-Invalid Username or Password", "", "", LoginName, "Login", HttpContext); //--log in AuditLog (LoginSuccess)------
+
                 return Page();
             }
 
@@ -113,23 +87,18 @@ namespace kt_system.Pages
                 }
             }
 
+            AuditHelper.Log("Login", r["UserID"].ToString(),"LoginSuccess","","",LoginName,"Login",HttpContext); //--log in AuditLog (LoginSuccess)------
+
+
             string RequestingPage = HttpContext.Session.GetString("RequestingPage")?? "";
             return RedirectToPage(RequestingPage);
         }
 
         public void OnGet()
         {
+            //AuditHelper.Log("Login", "", "PageOpen", "pages/Index", "", LoginName, "PageOpen", HttpContext); //--log in AuditLog (LoginSuccess)------
             //HttpContext.Session.SetString("UserName", "any thing for temp login!!");
         }
 
-        //public IActionResult OnPost()
-        //{
-        //    if (UserName == "khalid" && Password == "123")
-        //    {
-        //        return RedirectToPage("/Applications/Index");
-        //    }
-
-        //    return Page();
-        //}
     }
 }
